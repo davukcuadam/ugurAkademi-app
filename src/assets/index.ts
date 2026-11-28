@@ -1,31 +1,29 @@
-import { ImageSourcePropType } from 'react-native';
+// Metro yalnız STATİK require('...') qəbul edir. Hər fayl öz sətri ilə yazılıb.
+type Loader = () => any;
 
-type AssetLoader = () => ImageSourcePropType | number | null;
-
-function safeRequire(path: string): any {
+const safe = (fn: () => any): any => {
   try {
-    // @ts-ignore - dynamic require for assets
-    return require(path);
+    return fn();
   } catch (e) {
-    console.warn(`[ASSETS] Missing: ${path}`);
+    console.warn('[ASSETS] Yüklənmədi', e);
     return null;
   }
-}
+};
 
-export const ASSETS = {
-  logo: () => safeRequire('../../assets/logo.jpeg') || safeRequire('../../assets/logo.png'),
-  music: () => safeRequire('../../assets/music.mp3'),
-  intro: () => null, // placeholder - no intro.mp4 provided
-  tutorial: () => safeRequire('../../assets/tutorial-groq.mp4'),
-  petIdle: () => safeRequire('../../assets/pet/agiz-qapali.png'),
-  petTalk: () => safeRequire('../../assets/pet/agiz-acik.png'),
-  sozlerPdf: () => safeRequire('../../assets/sozler.pdf'),
+export const ASSETS: Record<string, Loader> = {
+  logo: () => safe(() => require('../../assets/logo.png')),
+  music: () => safe(() => require('../../assets/music.mp3')),
+  intro: () => null, // intro.mp4 yoxdur
+  tutorial: () => safe(() => require('../../assets/tutorial-groq.mp4')),
+  petIdle: () => safe(() => require('../../assets/pet/agiz-qapali.png')),
+  petTalk: () => safe(() => require('../../assets/pet/agiz-acik.png')),
+  sozlerPdf: () => safe(() => require('../../assets/sozler.pdf')),
   // SFX
-  sfxDogru: () => safeRequire('../../assets/sounds/dogru.ogg'),
-  sfxSehv: () => safeRequire('../../assets/sounds/sehv.ogg'),
-  sfxHisse: () => safeRequire('../../assets/sounds/hisse-tamam.ogg'),
-  sfxKlik: () => null, // placeholder
-  sfxFesil: () => safeRequire('../../assets/sounds/hisse-tamam.ogg'),
+  sfxDogru: () => safe(() => require('../../assets/sounds/dogru.ogg')),
+  sfxSehv: () => safe(() => require('../../assets/sounds/sehv.ogg')),
+  sfxHisse: () => safe(() => require('../../assets/sounds/hisse-tamam.ogg')),
+  sfxKlik: () => null,
+  sfxFesil: () => safe(() => require('../../assets/sounds/hisse-tamam.ogg')),
   sfxStreak: () => null,
   sfxLevel: () => null,
 };
